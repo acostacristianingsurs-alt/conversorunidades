@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todas las unidades de Workover en un lugar</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Todas las unidades de Workover en un lugar</h1>
+      <p>Conversor y aplicador de unidades técnicas · basado en la planilla «Cálculos de completación GSJ»</p>
+    </div>
+    <div class="hdr-right">
+      <span id="hoy"></span>
+      <span>· No se guarda ningún dato: al cerrar la página se borra todo.</span>
+      <button id="btnReset" type="button" title="Vuelve a cargar todos los valores de ejemplo">Restablecer ejemplo</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secciones">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="conv" aria-selected="true">Conversor<span class="dot"></span></button>
+    <button role="tab" data-tab="pozo" aria-selected="false">Pozo<span class="dot"></span></button>
+    <button role="tab" data-tab="hidro" aria-selected="false">Hidrostática<span class="dot"></span></button>
+    <button role="tab" data-tab="vol" aria-selected="false">Volúmenes<span class="dot"></span></button>
+    <button role="tab" data-tab="ahogo" aria-selected="false">Ahogo<span class="dot"></span></button>
+  </div>
+</nav>
+
+<main>
+<div class="layout no-scheme" id="layout">
+<div id="content">
+
+<!-- ======================= CONVERSOR ======================= -->
+<section data-panel="conv">
+  <div class="card">
+    <h2>Conversor de unidades</h2>
+    <p class="sub">Elegí la magnitud, cargá el valor y elegí la unidad de origen. Se muestra el resultado en todas las unidades, con el factor de conversión a la vista.</p>
+    <div class="chips" id="magChips" role="group" aria-label="Magnitud"></div>
+    <div class="convin">
+      <div class="field" id="convField">
+        <label for="convVal">Valor</label>
+        <input id="convVal" inputmode="decimal" autocomplete="off" value="6">
+        <div class="hint" id="convHint"></div>
+        <div class="err" id="convErr"></div>
+      </div>
+      <div class="field">
+        <label for="convUnit">Unidad de origen</label>
+        <select id="convUnit" class="ctl" style="width:100%"></select>
+      </div>
+      <div class="btncell"><button type="button" class="primary" id="btnEj">Ejemplo: 6 bar</button></div>
+    </div>
+    <div class="tblwrap" style="margin-top:14px">
+      <table class="convtbl">
+        <thead><tr><th>Unidad</th><th class="num">Resultado</th><th>Factor de conversión</th></tr></thead>
+        <tbody id="convBody"></tbody>
+      </table>
+    </div>
+    <p class="note" id="convNote"></p>
+  </div>
+</section>
+
+<!-- ======================= POZO ======================= -->
+<section data-panel="pozo" class="hidden">
+  <div class="card" data-scheme="pozo">
+    <h2>Datos del pozo</h2>
+    <p class="sub">Cargá primero esta pestaña: Hidrostática, Volúmenes y Ahogo toman de acá los datos que dejes vacíos.</p>
+    <h3>Identificación</h3>
+    <div class="grid">
+      <div class="field"><label for="p_nombre">Pozo</label><input id="p_nombre" class="ctl" value="PZ-001 (ejemplo)"></div>
+      <div class="field"><label for="p_yac">Yacimiento / formación</label><input id="p_yac" class="ctl" value="Fm. Comodoro Rivadavia (ejemplo)"></div>
+      <div class="field" id="f_p_fecha"><label for="p_fecha">Fecha (dd/mm/aaaa)</label><input id="p_fecha" class="ctl" inputmode="numeric" placeholder="dd/mm/aaaa"><div class="err"></div></div>
+      <div class="field"><label for="p_op">Operación</label>
+        <select id="p_op" class="ctl"><option>Terminación</option><option>Reparación (workover)</option><option>Pulling</option><option>Fractura</option><option>Ahogo / control de pozo</option><option>Otra</option></select></div>
+    </div>
+    <h3>Profundidades (pozo vertical: TVD = MD)</h3>
+    <div class="grid" id="g_prof"></div>
+    <label class="check"><input type="checkbox" id="p_hayPkr" checked> Hay packer instalado</label>
+    <h3>Fluidos, presiones y temperaturas</h3>
+    <div class="grid" id="g_fluid"></div>
+    <div class="results" id="r_fluid"></div>
+  </div>
+
+  <div class="card" data-scheme="pozo">
+    <h2>Casing y tubing</h2>
+    <p class="sub">Dimensiones de la tabla Tenaris de la planilla. Resistencias por API TR 5C3 (tubo nuevo × % remanente ÷ factor de seguridad).</p>
+    <div class="grid">
+      <div class="field"><label for="p_csg">Casing: diámetro y peso</label><select id="p_csg" class="ctl"></select></div>
+      <div class="field"><label for="p_csgG">Casing: grado</label><select id="p_csgG" class="ctl"></select></div>
+      <div class="field"><label for="p_tbg">Tubing: diámetro y peso</label><select id="p_tbg" class="ctl"></select></div>
+      <div class="field"><label for="p_tbgG">Tubing: grado</label><select id="p_tbgG" class="ctl"></select></div>
+      <div class="field"><label for="p_tbgC">Tubing: conexión</label><select id="p_tbgC" class="ctl"><option value="EUE">EUE (upset externo)</option><option value="NUE">NUE (sin upset)</option></select></div>
+    </div>
+    <div class="grid" id="g_resist" style="margin-top:12px"></div>
+    <div class="tblwrap" style="margin-top:14px">
+      <table id="t_props"></table>
+    </div>
+    <h3>Verificaciones rápidas</h3>
+    <div class="results" id="r_verif"></div>
+  </div>
+</section>
+
+<!-- ======================= HIDROSTATICA ======================= -->
+<section data-panel="hidro" class="hidden">
+  <div class="card" data-scheme="pozo">
+    <h2>A. Presión hidrostática simple</h2>
+    <p class="formula">Ph (psi) = 0,052 × ρ (ppg) × TVD (ft)</p>
+    <div class="grid" id="g_hA" style="margin-top:10px"></div>
+    <div class="results" id="r_hA"></div>
+  </div>
+  <div class="card" data-scheme="columna">
+    <h2>B. Columna de fluidos múltiples</h2>
+    <p class="sub">Tramos de arriba hacia abajo, en TVD. Cada tramo empieza donde termina el anterior. Dejá vacíos los tramos que no uses.</p>
+    <div class="tblwrap">
+      <table class="coltbl">
+        <thead><tr>
+          <th>#</th><th>Fluido</th><th class="num">Desde</th>
+          <th><span class="colhdr">Hasta <select id="colUL" class="ctl" aria-label="Unidad de profundidad"></select></span></th>
+          <th><span class="colhdr">Densidad <select id="colUD" class="ctl" aria-label="Unidad de densidad"></select></span></th>
+          <th class="num">Ph tramo (psi)</th><th class="num">Ph acum. (psi)</th></tr></thead>
+        <tbody id="colBody"></tbody>
+      </table>
+    </div>
+    <div class="grid" id="g_hB" style="margin-top:12px"></div>
+    <div class="results" id="r_hB"></div>
+  </div>
+  <div class="card" data-scheme="pozo">
+    <h2>C. Densidad equivalente a partir de una presión</h2>
+    <p class="formula">EMW (ppg) = P / (0,052 × TVD ft)</p>
+    <div class="grid" id="g_hC" style="margin-top:10px"></div>
+    <div class="results" id="r_hC"></div>
+  </div>
+  <div class="card" data-scheme="nivel">
+    <h2>D. Nivel de fluido / sumergencia (ecómetro)</h2>
+    <p class="formula">Pwf ≈ Pcsg + 0,052 × ρ × (Prof. − Nivel) × 3,28084</p>
+    <p class="sub" style="margin-top:6px">No corrige la columna de gas en el anular.</p>
+    <div class="grid" id="g_hD"></div>
+    <div class="results" id="r_hD"></div>
+  </div>
+  <div class="card" data-scheme="pozo">
+    <h2>E. Densidad requerida para un sobrebalance</h2>
+    <div class="grid" id="g_hE"></div>
+    <div class="results" id="r_hE"></div>
+  </div>
+</section>
+
+<!-- ======================= VOLUMENES ======================= -->
+<section data-panel="vol" class="hidden">
+  <div class="card" data-scheme="volumen">
+    <h2>A. Capacidades unitarias</h2>
+    <p class="formula">Capacidad (bbl/ft) = ID² / 1029,4 · Anular = (ID csg² − OD tbg²) / 1029,4</p>
+    <div class="tblwrap" style="margin-top:10px"><table id="t_cap"></table></div>
+  </div>
+  <div class="card" data-scheme="volumen">
+    <h2>B. Profundidades para volúmenes (MD)</h2>
+    <div class="grid" id="g_vB"></div>
+    <h2 style="margin-top:18px">C. Volúmenes del pozo</h2>
+    <div class="results" id="r_vC"></div>
+  </div>
+  <div class="card" data-scheme="maniobra">
+    <h2>D. Maniobras: llenado del pozo al sacar tubing</h2>
+    <div class="grid" id="g_vD"></div>
+    <div class="results" id="r_vD"></div>
+  </div>
+  <div class="card" data-scheme="volumen">
+    <h2>E. Altura de una columna a partir de un volumen</h2>
+    <div class="grid" id="g_vE"></div>
+    <div class="results" id="r_vE"></div>
+  </div>
+</section>
+
+<!-- ======================= AHOGO ======================= -->
+<section data-panel="ahogo" class="hidden">
+  <div class="card" data-scheme="ahogo">
+    <h2>A. Datos de cierre y densidad de ahogo</h2>
+    <div class="grid" id="g_kA"></div>
+    <div class="results" id="r_kA"></div>
+  </div>
+  <div class="card" data-scheme="ahogo">
+    <h2>B. Circulación directa (método del perforador / espere y densifique)</h2>
+    <p class="formula">ICP = SCR + SITP · FCP = SCR × KMW / ρ actual · Triplex: 0,000243 × D² × L × Ef</p>
+    <div class="grid" id="g_kB" style="margin-top:10px"></div>
+    <div class="results" id="r_kB"></div>
+    <h3>Planilla de presiones (superficie → extremo del tubing)</h3>
+    <div class="tblwrap"><table id="t_kill"></table></div>
+    <div class="steps"><label for="killStep"><b>Ver en el esquema el paso:</b></label><input type="range" id="killStep" min="0" max="10" step="1" value="5"><span id="killStepTxt"></span></div>
+    <p class="note">Después de alcanzar el extremo del tubing, mantener FCP constante hasta el retorno del fluido de ahogo. En circulación inversa, invertir el orden (anular primero).</p>
+  </div>
+  <div class="card" data-scheme="bullheading">
+    <h2>C. Bullheading (forzar fluido a formación)</h2>
+    <div class="grid" id="g_kC"></div>
+    <div class="results" id="r_kC"></div>
+  </div>
+  <div class="card" data-scheme="lubricar">
+    <h2>D. Lubricar y purgar (gas en superficie)</h2>
+    <div class="grid" id="g_kD"></div>
+    <div class="results" id="r_kD"></div>
+  </div>
+  <div class="card" data-scheme="ahogo">
+    <h2>E. Mezcla de fluidos (salmuera / dilución)</h2>
+    <p class="formula">Balance de masa: V1·ρ1 + V2·ρ2 = Vf·ρf</p>
+    <div class="grid" id="g_kE" style="margin-top:10px"></div>
+    <div class="results" id="r_kE"></div>
+    <p class="note">Densidades aprox. máximas de salmueras a 20 °C (verificar con proveedor): KCl 9,7 · NaCl 10,0 · CaCl₂ 11,6 · NaBr 12,7 · CaBr₂ 15,1 ppg.</p>
+  </div>
+</section>
+
+</div><!-- /content -->
+
+<aside id="schemePanel">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2 style="margin:0">Esquema del pozo</h2>
+      <button type="button" class="schemeToggle" id="btnScheme">Ocultar</button>
+    </div>
+    <div id="schemeBody">
+      <div class="modes" id="modes"></div>
+      <div id="scheme"></div>
+      <div class="legend" id="legend"></div>
+      <p class="note">Profundidad a escala; diámetros exagerados (no a escala horizontal). Se redibuja con cada dato que cambiás.</p>
+    </div>
+  </div>
+</aside>
+</div>
+</main>
+<footer>Herramienta de apoyo. Verificar siempre con el programa de pozo, los procedimientos de la operadora y los datos del fabricante. Constantes de la planilla: 0,052 psi/ft por ppg · 1 m = 3,28084 ft · capacidad bbl/ft = ID²/1029,4.</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
